@@ -1,3 +1,87 @@
 # InspectAI
 
-Industrial visual anomaly detection. Project initialization.
+**Industrial visual inspection | Anomaly detection | CPU-first machine learning**
+
+Detect and localize manufacturing defects using only examples of normal parts. InspectAI learns a compact reference bank of normal image patches, highlights unusual regions and routes suspicious parts for human review.
+
+## Results
+
+A reproducible, offline benchmark uses procedurally generated circuit boards with scratches, stains and missing components. The fitted model never sees defective images.
+
+| Metric | Held-out synthetic test |
+|---|---:|
+| Image AUROC | 1.000 |
+| Pixel AUROC | 0.9989 |
+| Pixel average precision | 0.9137 |
+| Defect recall | 36 / 36 |
+| Normal parts correctly passed | 11 / 12 |
+| Image F1 | 0.9863 |
+| Median CPU inference | 5.2 ms |
+
+24 normal fitting images, 20 distinct normal calibration images and 48 independent-seed test images. Timing excludes decoding, visualization and network overhead. [Raw metrics](assets/metrics.json).
+
+**Scope:** these are measured results on synthetic, aligned parts using the texture backend, not real factory data or MVTec AD results. The optional pretrained ResNet-18 backend is implemented but its downloaded weights and real-data accuracy have not yet been validated.
+
+## Method
+
+```mermaid
+flowchart LR
+    A[Normal images] --> B[Patch descriptors]
+    B --> C[Standardize + greedy coreset]
+    C --> D[(Normal memory bank)]
+    E[Inspection image] --> F[Patch descriptors]
+    F --> G[Nearest-neighbor distances]
+    D --> G
+    G --> H[Anomaly heatmap]
+    G --> I[Top 1% score]
+    I --> J[PASS or REVIEW]
+```
+
+- **Texture baseline:** local RGB means, intensity variation and gradient magnitude components. No GPU or downloaded weights.
+- **Deep backend:** frozen ImageNet ResNet-18, pooled and aligned layer 2 and layer 3 features.
+- **PatchCore-inspired retrieval:** approximate greedy k-center coreset, Euclidean nearest-neighbor distance and spatial smoothing. This is a lightweight variant, not an exact reproduction of the original PatchCore paper.
+- **Calibration:** 95th percentile of held-out normal image scores; no threshold tuning on test defects.
+
+## Run locally
+
+Python 3.10 or 3.11 recommended. From the repository root:
+
+```bash
+python -m pip install -r requirements.txt
+python -m inspectai.evaluate
+python -m scripts.demo_samples
+python -m uvicorn inspectai.api:app --host 127.0.0.1 --port 8000
+```
+
+Open http://127.0.0.1:8000 and upload one of the files in `runs/samples/`. The model, metrics and four-panel test visualization are generated in `runs/demo/`. Interactive API documentation is available at `/docs`.
+
+## Real-data benchmark
+
+Download a category of [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) under its official terms. Extract the original category layout, including `train/good`, `test` and `ground_truth`.
+
+```bash
+python -m pip install -r requirements-deep.txt
+python -m inspectai.evaluate --dataset mvtec --root data/mvtec --category metal_nut --backend resnet18 --output runs/metal_nut
+```
+
+Use a category-specific model. ImageNet weights are downloaded on first use; no dataset or proprietary images are redistributed. The same command with `--backend texture` gives a classical comparison. Evaluation uses the official test split, and reserves 20% of the normal training images for calibration.
+
+## Tests
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Seven local tests cover reproducibility, synthetic splits, evaluation, model serialization, validation, API behavior and the MVTec directory format.
+
+## Limitations
+
+This is a research/engineering prototype, not a validated production inspection system. Alignment, lighting changes, product variation and subtle real defects require dedicated validation. Scores are distances, not probabilities. A global memory bank can miss spatial rearrangements. The calibration quantile is not a guaranteed false-positive rate. Image-level AUROC alone is insufficient to assess localization.
+
+## References
+
+- Roth et al., [Towards Total Recall in Industrial Anomaly Detection](https://arxiv.org/abs/2106.08265), CVPR 2022.
+- Bergmann et al., [MVTec AD: A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection](https://www.mvtec.com/company/research/datasets/mvtec-ad), CVPR 2019.
+
+[Technical notes](docs/methodology.md)

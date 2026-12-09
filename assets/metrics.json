@@ -1,0 +1,36 @@
+{
+  "n_test": 48,
+  "n_good": 12,
+  "n_defective": 36,
+  "threshold": 0.21348018480536748,
+  "image_auroc": 1,
+  "image_ap": 1,
+  "pixel_auroc": 0.9988813561592719,
+  "pixel_ap": 0.9136997565114444,
+  "precision": 0.972972972972973,
+  "recall": 1,
+  "f1": 0.9863013698630136,
+  "confusion": [
+    [
+      11,
+      1
+    ],
+    [
+      0,
+      36
+    ]
+  ],
+  "median_inference_ms": 5.212400499999603,
+  "dataset": "synthetic",
+  "category": null,
+  "backend": "texture",
+  "n_train": 24,
+  "n_calibration": 20,
+  "config": {
+    "backend": "texture",
+    "size": 192,
+    "bank_size": 1024,
+    "seed": 42,
+    "quantile": 0.95
+  }
+}
