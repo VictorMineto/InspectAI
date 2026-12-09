@@ -4,6 +4,10 @@
 
 Detect and localize manufacturing defects using only examples of normal parts. InspectAI learns a compact reference bank of normal image patches, highlights unusual regions and routes suspicious parts for human review.
 
+<p align="center"><img src="assets/preview.jpg" width="840" alt="Actual synthetic scratch example: input, ground truth, anomaly map and overlay"></p>
+
+*Held-out synthetic scratch example. Left to right: input, reference mask, anomaly map and overlay.*
+
 ## Results
 
 A reproducible, offline benchmark uses procedurally generated circuit boards with scratches, stains and missing components. The fitted model never sees defective images.
