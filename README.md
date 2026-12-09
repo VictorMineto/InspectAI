@@ -8,7 +8,15 @@ Detect and localize manufacturing defects using only examples of normal parts. I
 
 *Held-out synthetic scratch example. Left to right: input, reference mask, anomaly map and overlay.*
 
-## Results
+## Real industrial benchmark: MVTec AD
+
+<!-- REAL_BENCHMARK_START -->
+
+Comparison prepared for the complete metal_nut category (220 normal training images, 115 official test images). Measured results are pending a successful benchmark execution; synthetic scores below are not real-data scores.
+
+<!-- REAL_BENCHMARK_END -->
+
+## Synthetic sanity check
 
 A reproducible, offline benchmark uses procedurally generated circuit boards with scratches, stains and missing components. The fitted model never sees defective images.
 
@@ -24,7 +32,7 @@ A reproducible, offline benchmark uses procedurally generated circuit boards wit
 
 24 normal fitting images, 20 distinct normal calibration images and 48 independent-seed test images. Timing excludes decoding, visualization and network overhead. [Raw metrics](assets/metrics.json).
 
-**Scope:** these are measured results on synthetic, aligned parts using the texture backend, not real factory data or MVTec AD results. The optional pretrained ResNet-18 backend is implemented but its downloaded weights and real-data accuracy have not yet been validated.
+**Scope:** these are measured results on synthetic, aligned parts using the texture backend, not real factory data or MVTec AD results. Real-data results are reported separately above, only after successful execution.
 
 ## Method
 
@@ -61,14 +69,14 @@ Open http://127.0.0.1:8000 and upload one of the files in `runs/samples/`. The m
 
 ## Real-data benchmark
 
-Download a category of [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) under its official terms. Extract the original category layout, including `train/good`, `test` and `ground_truth`.
+Download a category of [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) under its official terms. Extract the original category layout, including `train/good`, `test` and `ground_truth`.
 
 ```bash
 python -m pip install -r requirements-deep.txt
-python -m inspectai.evaluate --dataset mvtec --root data/mvtec --category metal_nut --backend resnet18 --output runs/metal_nut
+python -m scripts.compare_mvtec --root data/mvtec --update-readme
 ```
 
-Use a category-specific model. ImageNet weights are downloaded on first use; no dataset or proprietary images are redistributed. The same command with `--backend texture` gives a classical comparison. Evaluation uses the official test split, and reserves 20% of the normal training images for calibration.
+Use a category-specific model. ImageNet weights are downloaded on first use; no dataset or proprietary images are redistributed. The comparison command evaluates both backends and writes JSON, a Markdown table and an optional README update. The GitHub Actions benchmark uses a pinned [metal_nut mirror](https://huggingface.co/datasets/MSherbinii/mvtec-ad-metal-nut/tree/8db7371c35a94709cbb3e69ac69f80d2716e2f8a) under the original MVTec non-commercial terms. Evaluation uses the official test split, and reserves 20% of the normal training images for calibration.
 
 ## Tests
 
