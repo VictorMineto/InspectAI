@@ -8,7 +8,17 @@ Detect and localize manufacturing defects using only examples of normal parts. I
 
 *Held-out synthetic scratch example. Left to right: input, reference mask, anomaly map and overlay.*
 
-## Real industrial benchmark: MVTec AD
+## Full MVTec AD benchmark
+
+<!-- FULL_MVTEC_START -->
+
+The 15-category paired benchmark is configured; results and real-image gallery will appear here only after all category jobs succeed. The verified initial metal_nut experiment is retained below.
+
+<!-- FULL_MVTEC_END -->
+
+[Full benchmark workflow](https://github.com/VictorMineto/InspectAI/actions/workflows/mvtec_full.yml)
+
+## Initial real industrial benchmark: MVTec AD
 
 <!-- REAL_BENCHMARK_START -->
 
@@ -78,6 +88,16 @@ Open http://127.0.0.1:8000 and upload one of the files in `runs/samples/`. The m
 
 ## Real-data benchmark
 
+For the full comparison, use the [15-category workflow](.github/workflows/mvtec_full.yml), which downloads a pinned dataset mirror, validates official counts, evaluates both models and publishes the macro averages, per-category table and attributed galleries. To reproduce a single category locally using the original layout:
+
+```bash
+python -m pip install -r requirements-deep.txt
+python -m scripts.benchmark_mvtec --root data/mvtec --category bottle --output results/bottle
+```
+
+The galleries are derived from MVTec images under CC BY-NC-SA 4.0, with attribution; they are not cleared for commercial use. No full dataset is included in this repository.
+
+
 Download a category of [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad) under its official terms. Extract the original category layout, including `train/good`, `test` and `ground_truth`.
 
 ```bash
@@ -85,7 +105,7 @@ python -m pip install -r requirements-deep.txt
 python -m scripts.compare_mvtec --root data/mvtec --update-readme
 ```
 
-Use a category-specific model. ImageNet weights are downloaded on first use; no dataset or proprietary images are redistributed. The comparison command evaluates both backends and writes JSON, a Markdown table and an optional README update. The GitHub Actions benchmark uses a pinned [metal_nut mirror](https://huggingface.co/datasets/MSherbinii/mvtec-ad-metal-nut/tree/8db7371c35a94709cbb3e69ac69f80d2716e2f8a) under the original MVTec non-commercial terms. Evaluation uses the official test split, and reserves 20% of the normal training images for calibration.
+Use a category-specific model. ImageNet weights are downloaded on first use; no full dataset or proprietary images are redistributed. The comparison command evaluates both backends and writes JSON, a Markdown table and an optional README update. The GitHub Actions benchmark uses a pinned [metal_nut mirror](https://huggingface.co/datasets/MSherbinii/mvtec-ad-metal-nut/tree/8db7371c35a94709cbb3e69ac69f80d2716e2f8a) under the original MVTec non-commercial terms. Evaluation uses the official test split, and reserves 20% of the normal training images for calibration.
 
 ## Tests
 
