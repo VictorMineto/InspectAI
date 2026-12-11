@@ -6,8 +6,8 @@ Retrospective holdout (not an independent external test).
 
 | Model | AUROC | Recall | FPR | Pixel AP (256) | CPU median (ms) |
 |---|---:|---:|---:|---:|---:|
-| baseline | 0.336 | 10.0% | 9.1% | 0.033 | 17.8 |
-| selected | 0.336 | 10.0% | 9.1% | 0.033 | 17.6 |
+| baseline | 0.336 | 10.0% | 9.1% | 0.033 | 33.3 |
+| selected | 0.336 | 10.0% | 9.1% | 0.033 | 33.2 |
 
 ![Development trade-off](validation_tradeoff.png)
 
