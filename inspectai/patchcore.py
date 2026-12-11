@@ -21,12 +21,15 @@ class PatchCoreConfig:
     projection_dim: int = 128
     neighbours: int = 9
     seed: int = 42
+    backbone: str = 'wide_resnet50_2'
 
     def __post_init__(self):
         if not (64 <= self.size <= 512 and self.size % 8 == 0):
             raise ValueError("Invalid input size")
         if not (2 <= self.neighbours <= self.bank_size <= self.candidate_size):
             raise ValueError("Invalid bank or neighbourhood size")
+        if self.backbone not in ("wide_resnet50_2", "resnet18"):
+            raise ValueError("Invalid backbone")
         if self.embedding_dim < 1 or self.projection_dim < 1:
             raise ValueError("Invalid embedding dimensions")
 
@@ -34,10 +37,13 @@ class PatchCoreConfig:
 class PatchEmbedding:
     def __init__(self, config):
         import torch
-        from torchvision.models import wide_resnet50_2, Wide_ResNet50_2_Weights
+        from torchvision.models import wide_resnet50_2, Wide_ResNet50_2_Weights, resnet18, ResNet18_Weights
         self.torch = torch
         self.config = config
-        self.net = wide_resnet50_2(weights=Wide_ResNet50_2_Weights.IMAGENET1K_V1).eval()
+        if config.backbone == "resnet18":
+            self.net = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1).eval()
+        else:
+            self.net = wide_resnet50_2(weights=Wide_ResNet50_2_Weights.IMAGENET1K_V1).eval()
 
     def __call__(self, image):
         import torch.nn.functional as F

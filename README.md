@@ -66,6 +66,12 @@ The multiscale texture score ranks screw defects well, but its original threshol
 
 [Calibration and fusion results](assets/fusion/README.md) · [Method and limitations](docs/fusion.md). These are retrospective results using extra target-normal calibration images, not a new official-test benchmark. The deployed detector is unchanged.
 
+## Full benchmark and industrial stress tests
+
+The extended experiment compares five standalone architectures and six source-calibrated score rules on all 15 MVTec AD categories. Two compact PatchCore variants target lower CPU latency. Each category is also tested on the same retrospective holdout under controlled illumination, blur, noise, rotation and resolution degradations with fixed clean thresholds.
+
+[Full results and run status](assets/industrial/README.md) · [Experimental protocol and limitations](docs/industrial.md). No new performance values are claimed until the workflow completes.
+
 ## Reproduce the metal nut experiment
 
 Download [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) and extract the metal nut category into `data/mvtec/metal_nut/`, preserving the original folder structure. Run the following commands from the repository root. The pretrained weights download on first use.

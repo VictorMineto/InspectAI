@@ -41,8 +41,7 @@ def split_paths(root, category, seed):
     dev, hold = [], []
     rng = np.random.default_rng(seed + 1)
     for kind, paths in sorted(groups.items()):
-        if len(paths) < 2:
-            raise ValueError(f"Too few examples to split {kind}")
+        # Singleton defect groups remain in holdout; no example is discarded.
         rng.shuffle(paths)
         cut = len(paths) // 2
         dev.extend(paths[:cut])
