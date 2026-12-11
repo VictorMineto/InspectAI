@@ -12,4 +12,12 @@ For MVTec AD, use a separate memory bank for each category. Preserve the officia
 
 ## Next experiments
 
-Compare texture and ResNet18 backends on the same MVTec categories, vary memory-bank size, evaluate threshold stability across larger normal calibration sets and assess lighting, pose changes and spatially inconsistent defects. Check false negatives with a human reviewer before any deployment.
+Vary memory-bank size, evaluate threshold stability across larger normal calibration sets and assess lighting, pose changes and spatially inconsistent defects. Check false negatives with a human reviewer before any deployment.
+
+## From a score to a quality decision
+
+Keep the threshold fixed while auditing the test set. Join the per-image decisions by image identifier to see where the models disagree. Compare recall separately for each defect type. A rare but critical failure can be hidden by high overall recall. A normal part sent for review consumes inspection capacity. A defective part that passes creates a different risk whose cost depends on severity.
+
+Estimate review workload using the line's observed defect prevalence. For N parts, prevalence p, recall r and false-positive rate f, the expected review count is N × [p × r + (1 − p) × f]. The case study uses 1% solely to illustrate sensitivity to prevalence. The MVTec test split deliberately contains many defects, so its alert precision cannot establish a production review budget.
+
+For a shadow trial, keep the current quality process in place and log both decisions for consecutive lots. Agree acceptable misses by severity, reviewer capacity and end-to-end cycle time with the quality owner before trialling. Record product variant, shift and lighting so that discrepancies can be traced. Inspect accepted as well as flagged parts to avoid verification bias.

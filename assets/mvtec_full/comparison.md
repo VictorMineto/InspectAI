@@ -29,20 +29,20 @@ ResNet-18 vs texture: **+13.37 pp** image AUROC and **+9.23 pp** pixel AP.
 | wood | 79 | 99.56% / 97.19% | 92.59% / 88.59% | 54.48% / 25.47% | 89.91% / 94.92% |
 | zipper | 151 | 83.30% / 85.61% | 91.42% / 92.14% | 23.09% / 17.30% | 61.27% / 69.84% |
 
-[Raw metrics, dataset hashes and runtime versions](assets/mvtec_full/metrics.json) · [CSV](assets/mvtec_full/per_category.csv)
+[Raw metrics, dataset hashes and runtime versions](metrics.json) · [CSV](per_category.csv)
 
 ### Defect localization on real images
 
 One fixed test example per category: first anomalous image in sorted path order, selected independently of model performance. Left to right: original input, reference mask, classical overlay, ResNet-18 overlay. Heat intensity is scaled by each model's 99th percentile of normal calibration pixels (0–2×); this is not a segmentation threshold. PASS/REVIEW uses the separately calibrated image threshold.
 
-<img src="assets/mvtec_full/gallery_1.jpg" width="100%" alt="Bottle, cable, capsule, carpet and grid comparison">
+<img src="gallery_1.jpg" width="100%" alt="Bottle, cable, capsule, carpet and grid comparison">
 
 <details><summary>Show remaining 10 categories</summary>
 
-<img src="assets/mvtec_full/gallery_2.jpg" width="100%" alt="Hazelnut, leather, metal nut, pill and screw comparison">
+<img src="gallery_2.jpg" width="100%" alt="Hazelnut, leather, metal nut, pill and screw comparison">
 
-<img src="assets/mvtec_full/gallery_3.jpg" width="100%" alt="Tile, toothbrush, transistor, wood and zipper comparison">
+<img src="gallery_3.jpg" width="100%" alt="Tile, toothbrush, transistor, wood and zipper comparison">
 
 </details>
 
-Images and masks: **MVTec Software GmbH**, [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad), Bergmann et al. (CVPR 2019). Resized, annotated and combined with computed overlays by InspectAI. Gallery images are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for non-commercial research/education only; no endorsement implied. [Gallery attribution](assets/mvtec_full/ATTRIBUTION.md).
+Images and masks: **MVTec Software GmbH**, [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad), Bergmann et al. (CVPR 2019). Resized, annotated and combined with computed overlays by InspectAI. Gallery images are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for non-commercial research/education only; no endorsement implied. [Gallery attribution](ATTRIBUTION.md).

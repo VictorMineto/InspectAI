@@ -74,13 +74,15 @@ def aggregate(root, output, readme=None):
         "", "</details>", "",
         "Images and masks: **MVTec Software GmbH**, [MVTec AD](https://www.mvtec.com/research-teaching/datasets/mvtec-ad), Bergmann et al. (CVPR 2019). Resized, annotated and combined with computed overlays by InspectAI. Gallery images are licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) for non-commercial research/education only; no endorsement implied. [Gallery attribution](assets/mvtec_full/ATTRIBUTION.md)."]
     body="\n".join(lines)
-    (output/"comparison.md").write_text(body+"\n",encoding="utf-8")
+    (output/"comparison.md").write_text(body.replace("assets/mvtec_full/", "")+"\n",encoding="utf-8")
     (output/"ATTRIBUTION.md").write_text("# Gallery attribution\n\nOriginal photographs and masks: MVTec Software GmbH, MVTec AD (Bergmann et al., CVPR 2019). Source: https://www.mvtec.com/research-teaching/datasets/mvtec-ad . Third-party copy: "+reports[0]["source"]+". Changes: resized images and masks, added model-derived heatmaps, labels and layouts. Adapted gallery images are licensed CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/ . Non-commercial research/education only; no endorsement implied. Contact MVTec if unsure whether intended use is permitted.\n",encoding="utf-8")
     if readme:
         content=readme.read_text(encoding="utf-8")
         if content.count(START)!=1 or content.count(END)!=1: raise ValueError("Expected marker pair")
         before,rest=content.split(START); _,after=rest.split(END)
-        readme.write_text(before+START+"\n\n"+body+"\n\n"+END+after,encoding="utf-8")
+        overview = "\n".join(lines[:10])
+        link = "[All 15 categories, real-image galleries and reproduction details](assets/mvtec_full/comparison.md)"
+        readme.write_text(before+START+"\n\n"+overview+"\n\n"+link+"\n\n"+END+after,encoding="utf-8")
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
