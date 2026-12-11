@@ -15,10 +15,13 @@ def colorize(heat, scale):
     return np.uint8(colormaps['inferno'](np.clip(heat/max(scale,1e-9),0,1))[...,:3]*255)
 
 
-def evaluate(model, test):
+def evaluate(model, test, *, records=None):
     labels=[]; scores=[]; times=[]; masks=[]; pixels=[]; examples=[]
     for name,kind,im,mask in test:
         start=perf_counter(); score,heat=model.predict(im); times.append((perf_counter()-start)*1000)
+        if records is not None:
+            records.append(dict(image=name, defect_type=kind, score=float(score),
+                                threshold=float(model.threshold), review=bool(score > model.threshold)))
         labels.append(int(kind!='good')); scores.append(score)
         shape=(model.config.size,model.config.size)
         masks.append(np.asarray(mask.resize(shape,Image.Resampling.NEAREST)).ravel()>0)

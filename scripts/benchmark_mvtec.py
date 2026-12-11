@@ -1,5 +1,6 @@
 """Paired, category-wise MVTec AD evaluation and reproducible gallery."""
 import argparse
+import csv
 import json
 import platform
 from pathlib import Path
@@ -62,6 +63,7 @@ def run_category(root, category, output, size=192, bank_size=1024, seed=42, sour
         raise ValueError("Missing or empty anomaly mask")
     example=next(item for item in test if item[1]!="good")
     predictions={}
+    decisions=[]
     report=dict(dataset="MVTec AD",category=category,source=source,sha256=fingerprint(root,category),
         n_train=len(train),n_calibration=len(cal),n_test=len(test),n_good=good,n_defective=len(test)-good,
         size=size,bank_size=bank_size,seed=seed,quantile=.95,threads=2,
@@ -76,7 +78,9 @@ def run_category(root, category, output, size=192, bank_size=1024, seed=42, sour
             start=perf_counter(); model.fit(train); model.calibrate(cal)
             fit_seconds=perf_counter()-start
             model.predict(cal[0])
-            metrics,_=evaluate(model,test)
+            records = []
+            metrics,_=evaluate(model,test,records=records)
+            decisions.extend(dict(backend=backend, **row) for row in records)
             if not all(np.isfinite(metrics[k]) for k in KEYS): raise ValueError("Non-finite metric")
             # The scale is determined solely on normal calibration images, not the displayed defect.
             cal_pixels=np.concatenate([resized_heat(model.predict(im)[1],size).ravel() for im in cal])
@@ -87,6 +91,10 @@ def run_category(root, category, output, size=192, bank_size=1024, seed=42, sour
                 fit_and_calibration_seconds=fit_seconds,visualization_pixel_q99=scale,sample_score=score)
             report["models"].append(metrics)
             print(category,backend,json.dumps(metrics),flush=True)
+    with (output/"predictions.csv").open("w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=list(decisions[0]))
+        writer.writeheader()
+        writer.writerows(decisions)
     plot_example(category,example,predictions,output/"comparison.jpg")
     (output/"metrics.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n",encoding="utf-8")
 

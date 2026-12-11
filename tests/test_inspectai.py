@@ -29,7 +29,15 @@ def test_split_and_masks():
 
 
 def test_benchmark(fitted):
-    model,test=fitted; metrics,_=evaluate(model,test)
+    model,test=fitted
+    records = []
+    metrics,_=evaluate(model,test,records=records)
+    assert [row["image"] for row in records] == [item[0] for item in test]
+    assert all(row["review"] == (row["score"] > model.threshold) for row in records)
+    for is_defect, counts in enumerate(metrics["confusion"]):
+        for review, expected in enumerate(counts):
+            assert sum((r["defect_type"] != "good") == is_defect and r["review"] == review
+                       for r in records) == expected
     assert metrics['image_auroc']>.9 and metrics['pixel_ap']>.7
     assert sum(map(sum,metrics['confusion']))==len(test)
 

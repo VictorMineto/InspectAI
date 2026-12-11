@@ -1,0 +1,100 @@
+{
+  "dataset": "MVTec AD",
+  "category": "metal_nut",
+  "source": "https://huggingface.co/datasets/MSherbinii/mvtec-ad-metal-nut/tree/8db7371c35a94709cbb3e69ac69f80d2716e2f8a",
+  "sha256": "ab61388a2d9255db5a479cbb3271ebf9db2e89fd9e08cdebcb6bcf8e35cb284c",
+  "n_train": 176,
+  "n_calibration": 44,
+  "n_test": 115,
+  "n_good": 22,
+  "n_defective": 93,
+  "size": 192,
+  "bank_size": 1024,
+  "seed": 42,
+  "quantile": 0.95,
+  "threads": 2,
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "versions": {
+    "torch": "2.5.1+cpu",
+    "torchvision": "0.20.1+cpu",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "sklearn": "1.8.0"
+  },
+  "sample": "bent/000",
+  "models": [
+    {
+      "n_test": 115,
+      "n_good": 22,
+      "n_defective": 93,
+      "threshold": 1.2398837151120727,
+      "image_auroc": 0.3088954056695992,
+      "image_ap": 0.7295360461988976,
+      "pixel_auroc": 0.8763597665224007,
+      "pixel_ap": 0.37227628052828016,
+      "precision": 0.625,
+      "recall": 0.053763440860215055,
+      "f1": 0.09900990099009901,
+      "confusion": [
+        [
+          19,
+          3
+        ],
+        [
+          88,
+          5
+        ]
+      ],
+      "median_inference_ms": 7.652734999965105,
+      "backend": "texture",
+      "config": {
+        "backend": "texture",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.95
+      },
+      "feature_dimensions": 6,
+      "fit_and_calibration_seconds": 1.4529466129999946,
+      "visualization_pixel_q99": 0.4786171615123749,
+      "sample_score": 0.633329080732699
+    },
+    {
+      "n_test": 115,
+      "n_good": 22,
+      "n_defective": 93,
+      "threshold": 18.407534917195637,
+      "image_auroc": 0.9819159335288368,
+      "image_ap": 0.9960791233821649,
+      "pixel_auroc": 0.9735685801641667,
+      "pixel_ap": 0.7459858247500323,
+      "precision": 0.9777777777777777,
+      "recall": 0.946236559139785,
+      "f1": 0.9617486338797814,
+      "confusion": [
+        [
+          20,
+          2
+        ],
+        [
+          5,
+          88
+        ]
+      ],
+      "median_inference_ms": 33.430858999963675,
+      "backend": "resnet18",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.95
+      },
+      "feature_dimensions": 384,
+      "fit_and_calibration_seconds": 7.137070401999949,
+      "visualization_pixel_q99": 15.774374961853027,
+      "sample_score": 29.06211980183919
+    }
+  ]
+}
