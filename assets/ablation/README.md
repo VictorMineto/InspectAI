@@ -1,3 +1,7 @@
-# Ablation results
+# Measured ablation results
 
-The reproducible experiment is described in [the protocol](../../docs/ablation.md). The previous measured baseline is documented there. New measurements are not yet published in this directory; the GitHub Actions ablation workflow uploads reports and publishes them here only after all three runs succeed.
+Retrospective holdout; see [experimental protocol](../../docs/ablation.md).
+
+- [metal_nut](metal_nut/README.md): selected quantile_0.9 on development
+- [screw](screw/README.md): selected quantile_0.9 on development
+- [grid](grid/README.md): selected quantile_0.9 on development

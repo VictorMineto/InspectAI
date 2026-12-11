@@ -1,0 +1,13 @@
+model,kind,images,reviews,review_rate
+baseline,bent,6,0,0.0
+baseline,broken,6,0,0.0
+baseline,glue,6,0,0.0
+baseline,good,11,1,0.09090909090909091
+baseline,metal_contamination,6,0,0.0
+baseline,thread,6,3,0.5
+selected,bent,6,0,0.0
+selected,broken,6,0,0.0
+selected,glue,6,0,0.0
+selected,good,11,1,0.09090909090909091
+selected,metal_contamination,6,0,0.0
+selected,thread,6,3,0.5

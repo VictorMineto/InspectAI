@@ -1,0 +1,75 @@
+{
+  "category": "grid",
+  "dataset": "MVTec AD",
+  "source": "https://huggingface.co/datasets/foersben/mvtec-ad/tree/9dad567eaa222b250e87e6c25d097da4a4c5dbd2",
+  "dataset_sha256": "f6eb22f4c0dc96e15c3313a36ea46ba817db0a90155c2802dc303fa9fcc41317",
+  "seed": 42,
+  "split_counts": {
+    "fit": 212,
+    "calibration": 52,
+    "development": 37,
+    "holdout": 41
+  },
+  "selection": "development FPR <= 10%; maximize recall, then AUROC, lower FPR and latency; otherwise minimize FPR",
+  "holdout_status": "retrospective subset of previously benchmarked official test",
+  "extended": false,
+  "threads": 2,
+  "python": "3.11.18",
+  "versions": {
+    "torch": "2.5.1+cpu",
+    "torchvision": "0.20.1+cpu",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6"
+  },
+  "selected": "quantile_0.9",
+  "holdout": [
+    {
+      "model": "baseline",
+      "candidate": "baseline",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.95,
+        "layers": "2,3",
+        "top_fraction": 0.01
+      },
+      "threshold": 43.71312605539957,
+      "pixel_ap_256": 0.03255178274335155,
+      "auroc": 0.33636363636363636,
+      "ap": 0.6596264406426876,
+      "recall": 0.1,
+      "fpr": 0.09090909090909091,
+      "tp": 3,
+      "fn": 27,
+      "fp": 1,
+      "tn": 10,
+      "median_ms": 17.794640999994726
+    },
+    {
+      "model": "selected",
+      "candidate": "quantile_0.9",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.9,
+        "layers": "2,3",
+        "top_fraction": 0.01
+      },
+      "threshold": 41.621850077311194,
+      "pixel_ap_256": 0.03255178274335155,
+      "auroc": 0.33636363636363636,
+      "ap": 0.6596264406426876,
+      "recall": 0.1,
+      "fpr": 0.09090909090909091,
+      "tp": 3,
+      "fn": 27,
+      "fp": 1,
+      "tn": 10,
+      "median_ms": 17.59180499999502
+    }
+  ]
+}

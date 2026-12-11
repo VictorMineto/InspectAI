@@ -1,0 +1,75 @@
+{
+  "category": "metal_nut",
+  "dataset": "MVTec AD",
+  "source": "https://huggingface.co/datasets/foersben/mvtec-ad/tree/9dad567eaa222b250e87e6c25d097da4a4c5dbd2",
+  "dataset_sha256": "ab61388a2d9255db5a479cbb3271ebf9db2e89fd9e08cdebcb6bcf8e35cb284c",
+  "seed": 42,
+  "split_counts": {
+    "fit": 176,
+    "calibration": 44,
+    "development": 56,
+    "holdout": 59
+  },
+  "selection": "development FPR <= 10%; maximize recall, then AUROC, lower FPR and latency; otherwise minimize FPR",
+  "holdout_status": "retrospective subset of previously benchmarked official test",
+  "extended": false,
+  "threads": 2,
+  "python": "3.11.18",
+  "versions": {
+    "torch": "2.5.1+cpu",
+    "torchvision": "0.20.1+cpu",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6"
+  },
+  "selected": "quantile_0.9",
+  "holdout": [
+    {
+      "model": "baseline",
+      "candidate": "baseline",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.95,
+        "layers": "2,3",
+        "top_fraction": 0.01
+      },
+      "threshold": 18.407534917195637,
+      "pixel_ap_256": 0.7358665509387944,
+      "auroc": 0.9829545454545454,
+      "ap": 0.9963915826377834,
+      "recall": 0.9583333333333334,
+      "fpr": 0.18181818181818182,
+      "tp": 46,
+      "fn": 2,
+      "fp": 2,
+      "tn": 9,
+      "median_ms": 24.591573999998673
+    },
+    {
+      "model": "selected",
+      "candidate": "quantile_0.9",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.9,
+        "layers": "2,3",
+        "top_fraction": 0.01
+      },
+      "threshold": 17.781158765157063,
+      "pixel_ap_256": 0.7358665509387944,
+      "auroc": 0.9829545454545454,
+      "ap": 0.9963915826377834,
+      "recall": 0.9791666666666666,
+      "fpr": 0.36363636363636365,
+      "tp": 47,
+      "fn": 1,
+      "fp": 4,
+      "tn": 7,
+      "median_ms": 24.39104200001907
+    }
+  ]
+}

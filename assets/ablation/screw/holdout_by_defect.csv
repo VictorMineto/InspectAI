@@ -1,0 +1,13 @@
+model,kind,images,reviews,review_rate
+baseline,good,21,3,0.14285714285714285
+baseline,manipulated_front,12,1,0.08333333333333333
+baseline,scratch_head,12,2,0.16666666666666666
+baseline,scratch_neck,13,3,0.23076923076923078
+baseline,thread_side,12,0,0.0
+baseline,thread_top,12,3,0.25
+selected,good,21,3,0.14285714285714285
+selected,manipulated_front,12,1,0.08333333333333333
+selected,scratch_head,12,3,0.25
+selected,scratch_neck,13,3,0.23076923076923078
+selected,thread_side,12,0,0.0
+selected,thread_top,12,4,0.3333333333333333

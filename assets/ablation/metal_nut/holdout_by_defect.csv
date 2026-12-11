@@ -1,0 +1,11 @@
+model,kind,images,reviews,review_rate
+baseline,bent,13,13,1.0
+baseline,color,11,10,0.9090909090909091
+baseline,flip,12,12,1.0
+baseline,good,11,2,0.18181818181818182
+baseline,scratch,12,11,0.9166666666666666
+selected,bent,13,13,1.0
+selected,color,11,10,0.9090909090909091
+selected,flip,12,12,1.0
+selected,good,11,4,0.36363636363636365
+selected,scratch,12,12,1.0

@@ -1,0 +1,75 @@
+{
+  "category": "screw",
+  "dataset": "MVTec AD",
+  "source": "https://huggingface.co/datasets/foersben/mvtec-ad/tree/9dad567eaa222b250e87e6c25d097da4a4c5dbd2",
+  "dataset_sha256": "f0a66cbb77f32af301ac959dbc595cdb5078058a0be4a3dad6ca400c08f9b4a9",
+  "seed": 42,
+  "split_counts": {
+    "fit": 256,
+    "calibration": 64,
+    "development": 78,
+    "holdout": 82
+  },
+  "selection": "development FPR <= 10%; maximize recall, then AUROC, lower FPR and latency; otherwise minimize FPR",
+  "holdout_status": "retrospective subset of previously benchmarked official test",
+  "extended": false,
+  "threads": 2,
+  "python": "3.11.18",
+  "versions": {
+    "torch": "2.5.1+cpu",
+    "torchvision": "0.20.1+cpu",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6"
+  },
+  "selected": "quantile_0.9",
+  "holdout": [
+    {
+      "model": "baseline",
+      "candidate": "baseline",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.95,
+        "layers": "2,3",
+        "top_fraction": 0.01
+      },
+      "threshold": 21.551043446858724,
+      "pixel_ap_256": 0.044222715972812104,
+      "auroc": 0.5862607338017174,
+      "ap": 0.7980864640347627,
+      "recall": 0.14754098360655737,
+      "fpr": 0.14285714285714285,
+      "tp": 9,
+      "fn": 52,
+      "fp": 3,
+      "tn": 18,
+      "median_ms": 20.67548850000378
+    },
+    {
+      "model": "selected",
+      "candidate": "quantile_0.9",
+      "config": {
+        "backend": "resnet18",
+        "size": 192,
+        "bank_size": 1024,
+        "seed": 42,
+        "quantile": 0.9,
+        "layers": "2,3",
+        "top_fraction": 0.01
+      },
+      "threshold": 21.1544451713562,
+      "pixel_ap_256": 0.044222715972812104,
+      "auroc": 0.5862607338017174,
+      "ap": 0.7980864640347627,
+      "recall": 0.18032786885245902,
+      "fpr": 0.14285714285714285,
+      "tp": 11,
+      "fn": 50,
+      "fp": 3,
+      "tn": 18,
+      "median_ms": 20.08255749998966
+    }
+  ]
+}
