@@ -21,7 +21,7 @@ def png(array):
     return base64.b64encode(b.getvalue()).decode('ascii')
 
 
-def create_app(model_path=None):
+def create_app(model_path=None, *, registry_path=None, history_path=None):
     app = FastAPI(title='InspectAI', version='0.1.0')
     path = Path(model_path or os.environ.get('INSPECTAI_MODEL', 'runs/demo/model.npz'))
 
@@ -63,6 +63,11 @@ def create_app(model_path=None):
                 'threshold': model.threshold, 'inference_ms': latency, 'backend': model.config.backend,
                 'heatmap_png': png(color), 'overlay_png': png(overlay)}
 
+    from .station import station_router
+    # Tests and explicit legacy instances use a sibling isolated history by default.
+    base = path.parent if model_path is not None else Path('runs/station')
+    app.include_router(station_router(registry_path or os.environ.get('INSPECTAI_REGISTRY', str(base/'registry.json')),
+                                      history_path or os.environ.get('INSPECTAI_HISTORY', str(base/'history.sqlite3'))))
     return app
 
 

@@ -72,6 +72,12 @@ The extended experiment compares five standalone architectures and six source-ca
 
 [Full results and run status](assets/industrial/README.md) · [Experimental protocol and limitations](docs/industrial.md). No new performance values are claimed until the workflow completes.
 
+## Inspection station
+
+A local multi-product station now supports versioned model artifacts, optional acquisition quality checks, anomaly maps, human review and a persistent SQLite inspection history. A paced replay script submits real MVTec photographs through the API and records queue delay, throughput and dropped arrivals. Commission product models before using the station.
+
+[Setup, replay and limitations](docs/station.md). This is a local research prototype, not an approved production control system.
+
 ## Reproduce the metal nut experiment
 
 Download [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) and extract the metal nut category into `data/mvtec/metal_nut/`, preserving the original folder structure. Run the following commands from the repository root. The pretrained weights download on first use.
