@@ -1,0 +1,16 @@
+method,kind,images,reviews,review_rate
+resnet18,bent,25,24,0.96
+resnet18,color,22,21,0.9545454545454546
+resnet18,flip,23,23,1.0
+resnet18,good,22,2,0.09090909090909091
+resnet18,scratch,23,20,0.8695652173913043
+multiscale_texture,bent,25,0,0.0
+multiscale_texture,color,22,2,0.09090909090909091
+multiscale_texture,flip,23,0,0.0
+multiscale_texture,good,22,2,0.09090909090909091
+multiscale_texture,scratch,23,0,0.0
+patchcore,bent,25,25,1.0
+patchcore,color,22,22,1.0
+patchcore,flip,23,23,1.0
+patchcore,good,22,1,0.045454545454545456
+patchcore,scratch,23,22,0.9565217391304348
