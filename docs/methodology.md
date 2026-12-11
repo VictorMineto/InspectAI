@@ -10,6 +10,10 @@ Synthetic test seeds are disjoint from fitting and calibration seeds. Synthetic 
 
 For MVTec AD, use a separate memory bank for each category. Preserve the official test split. Reserve normal training images for calibration. Report performance per category rather than extrapolating from synthetic data.
 
+## Controlled failure analysis
+
+See [the ablation protocol](ablation.md) for the controlled investigation of the metal nut, screw and grid categories. It uses a separate retrospective development and holdout subset of the previously evaluated official test; neither is an independent production dataset.
+
 ## Next experiments
 
 Vary memory-bank size, evaluate threshold stability across larger normal calibration sets and assess lighting, pose changes and spatially inconsistent defects. Check false negatives with a human reviewer before any deployment.

@@ -33,6 +33,10 @@ We repeated the same procedure separately for all 15 MVTec AD categories, using 
 
 The metal nut result does not carry over to screws or grids. ResNet-18 caught 16.0% of defective screws and 10.5% of defective grids. A trial on a production line would need to establish which defects matter for that product and how many alerts the inspection team can handle.
 
+## Why does the detector miss defects?
+
+The screw and grid results motivate a controlled study of input resolution, feature layers, reference-bank size, score aggregation and threshold calibration. We use metal nuts as a positive control. The original measurements, hypotheses and split protocol are documented in the [failure analysis](docs/ablation.md). [New ablation reports and run status](assets/ablation/README.md).
+
 ## Reproduce the metal nut experiment
 
 Download [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) and extract the metal nut category into `data/mvtec/metal_nut/`, preserving the original folder structure. Run the following commands from the repository root. The pretrained weights download on first use.

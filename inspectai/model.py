@@ -25,7 +25,8 @@ def texture_features(image, size):
 
 class ResNetFeatures:
     """Frozen ImageNet ResNet-18, pooled layer2/layer3 patch descriptors."""
-    def __init__(self):
+    def __init__(self, layers="2,3"):
+        self.layers = tuple(int(layer) for layer in layers.split(","))
         import torch
         from torchvision.models import resnet18, ResNet18_Weights
         self.torch = torch
@@ -39,12 +40,16 @@ class ResNetFeatures:
         n = self.net
         with t.inference_mode():
             x = n.maxpool(n.relu(n.bn1(n.conv1(x))))
-            a = n.layer2(n.layer1(x))
-            b = n.layer3(a)
-            a = F.avg_pool2d(a, 3, 1, 1, count_include_pad=False)
-            b = F.avg_pool2d(b, 3, 1, 1, count_include_pad=False)
-            b = F.interpolate(b, size=a.shape[-2:], mode='bilinear', align_corners=False)
-            return t.cat([a, b], 1)[0].permute(1, 2, 0).numpy()
+            features = {}
+            for layer in range(1, max(self.layers) + 1):
+                x = getattr(n, f"layer{layer}")(x)
+                if layer in self.layers:
+                    features[layer] = F.avg_pool2d(x, 3, 1, 1, count_include_pad=False)
+            shape = features[self.layers[0]].shape[-2:]
+            aligned = [features[layer] if features[layer].shape[-2:] == shape
+                       else F.interpolate(features[layer], size=shape, mode="bilinear", align_corners=False)
+                       for layer in self.layers]
+            return t.cat(aligned, 1)[0].permute(1, 2, 0).numpy()
 
 
 @dataclass(frozen=True)
@@ -54,12 +59,25 @@ class Config:
     bank_size: int = 1024
     seed: int = 42
     quantile: float = .95
+    layers: str = '2,3'
+    top_fraction: float = .01
 
     def __post_init__(self):
         if self.backend not in ('texture', 'resnet18'):
             raise ValueError('Unknown feature backend')
+        if self.layers not in ('1,2,3', '1,2', '2', '2,3', '3') or not 0 <= self.top_fraction <= 1:
+            raise ValueError('Invalid feature layers or score fraction')
         if not 64 <= self.size <= 512 or self.size % 8 or self.bank_size < 1 or not 0 < self.quantile < 1:
             raise ValueError('Invalid model configuration')
+
+
+def patch_score(distances, fraction=.01):
+    """Mean of the highest scoring patches; fraction=0 is the maximum."""
+    values = np.asarray(distances).ravel()
+    if not values.size or not 0 <= fraction <= 1:
+        raise ValueError("Invalid patch scores or fraction")
+    k = max(1, int(np.ceil(values.size * fraction)))
+    return float(np.partition(values, -k)[-k:].mean())
 
 
 def coreset(x, count, seed):
@@ -81,7 +99,7 @@ def coreset(x, count, seed):
 class Detector:
     def __init__(self, config=Config()):
         self.config = config
-        self.extract = texture_features if config.backend == 'texture' else ResNetFeatures()
+        self.extract = texture_features if config.backend == 'texture' else ResNetFeatures(config.layers)
         self.threshold = None
         self.index = None
 
@@ -100,14 +118,17 @@ class Detector:
     def _index(self):
         self.index = NearestNeighbors(n_neighbors=1, algorithm='auto', n_jobs=1).fit(self.bank)
 
-    def predict(self, image):
+    def distances(self, image):
         if self.index is None:
             raise RuntimeError('Fit or load a detector first')
         p = self.extract(image, self.config.size)
         x = (p.reshape(-1, p.shape[-1]) - self.mean) / self.scale
         d = self.index.kneighbors(x, return_distance=True)[0][:, 0].reshape(p.shape[:2])
-        k = max(1, int(np.ceil(d.size * .01)))
-        score = float(np.partition(d.ravel(), -k)[-k:].mean())
+        return d
+
+    def predict(self, image):
+        d = self.distances(image)
+        score = patch_score(d, self.config.top_fraction)
         d = gaussian_filter(d, .65)
         heat = np.asarray(Image.fromarray(d.astype(np.float32)).resize(image.size, Image.Resampling.BILINEAR))
         return score, heat
