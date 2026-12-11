@@ -4,11 +4,11 @@ Install Docker with Compose v2. Extract the original MVTec AD category directori
 
 ```bash
 docker compose build
-docker compose run --rm station python -m scripts.commission --root /data/mvtec --registry /state/registry.json --product metal_nut --method patchcore_light
+docker compose run --rm station python -m scripts.commission --root /data/mvtec --registry /state/registry.json --product metal_nut --method patchcore
 docker compose up -d
 ```
 
-The metal nut light configuration was selected for speed on the earlier development split; on the full retrospective official test its recall was 94.6%, FPR 4.5% and median CPU prediction 36.4 ms in the benchmark environment. These are not Docker end-to-end times. Commission additional products by repeating the command with the desired category and method, then restart the station. The quality gate is optional and disabled by default; see [station details](station.md). The source normal Q95 calibration is used; fusion and target-domain calibration are not deployed.
+The reference PatchCore configuration is the main deployment model. On the full retrospective metal nut test its recall was 98.9%, FPR 4.5% and median CPU prediction 162.3 ms in the benchmark environment. These are not Docker end-to-end times. Commission additional products by repeating the command with the desired category and method, then restart the station. Previously commissioned compact/light artifacts are historical: recommission those products with PatchCore before restarting, or use a new registry and state volume. Existing historical benchmark files are retained. The quality gate is optional and disabled by default; see [station details](station.md). The source normal Q95 calibration is used; fusion and target-domain calibration are not deployed.
 
 Open http://127.0.0.1:8000/station. The service binds to loopback on the host. A single non-root container user runs one API worker; the dataset is mounted read-only. Named volumes preserve model registry, model artifacts, SQLite history and cached pretrained weights. Internet is required for the initial image build and first download of backbone weights.
 

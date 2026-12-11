@@ -11,17 +11,19 @@ from inspectai.data import read_image
 from inspectai.station import quality, save_artifact, METHODS
 from scripts.ablation import split_paths
 from scripts.architecture_benchmark import heat_at_256
-from scripts.industrial_benchmark import make_model
+from scripts.architecture_benchmark import build
 from scripts.benchmark_mvtec import COUNTS
 from scripts.compare_mvtec import fingerprint
 
 
 def commission(root,registry,product,method,seed=42,gate=False):
+    if method not in METHODS:
+        raise ValueError("Unsupported station method")
     import torch
     torch.set_num_threads(2);torch.manual_seed(seed)
     fit,cal,_,_=split_paths(root,product,seed)
     with threadpool_limits(limits=2):
-        model,_=make_model(method,fit,seed)
+        model,_=build(method,fit,seed)
         scores=[];maps=[];qualities=[]
         for p in cal:
             im=read_image(p)
@@ -61,7 +63,7 @@ def main():
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--registry",type=Path,default=Path("runs/station/registry.json"))
     p.add_argument("--product",choices=tuple(COUNTS),required=True)
-    p.add_argument("--method",choices=sorted(METHODS),required=True)
+    p.add_argument("--method",choices=sorted(METHODS),default="patchcore")
     p.add_argument("--seed",type=int,default=42)
     p.add_argument("--quality-gate",action="store_true",help="Enable experimental normal-calibrated image quality limits")
     a=p.parse_args();commission(a.root,a.registry,a.product,a.method,a.seed,a.quality_gate)

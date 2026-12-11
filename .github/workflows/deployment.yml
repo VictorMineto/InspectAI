@@ -34,14 +34,14 @@ jobs:
       - name: Build Docker image
         run: docker compose build station
       - name: Commission measured metal nut configuration
-        run: docker compose run --rm station python -m scripts.commission --root /data/mvtec --registry /state/registry.json --product metal_nut --method patchcore_light
+        run: docker compose run --rm station python -m scripts.commission --root /data/mvtec --registry /state/registry.json --product metal_nut --method patchcore
       - name: Start and verify station
         run: |
           docker compose up -d --wait --wait-timeout 90
           python - <<'PY'
           import json,urllib.request
           p=json.load(urllib.request.urlopen("http://127.0.0.1:8000/station/products"))
-          assert len(p)==1 and p[0]["product"]=="metal_nut" and p[0]["available"]
+          assert len(p)==1 and p[0]["product"]=="metal_nut" and p[0]["method"]=="patchcore" and p[0]["available"]
           PY
       - name: Capture actual UI and human review
         run: |

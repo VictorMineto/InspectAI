@@ -1,5 +1,7 @@
 # Recorded inspection station demonstration
 
+Historical speed-variant demonstration. The main station now uses reference PatchCore; these archived observations are not reference PatchCore measurements. A new reference-model validation run is configured to replace this report only after success.
+
 Actual browser screenshots of the Docker-hosted station, using the first normal and first defective test photographs by sorted path. No predictions are mocked.
 
 [Normal inspection](normal.png) · [Defective inspection](inspection.png) · [History](history.png)

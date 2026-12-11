@@ -27,7 +27,7 @@ from .patchcore import PatchCore, PatchCoreConfig
 from .texture import multiscale_texture
 from .evaluate import colorize
 
-METHODS = {"resnet18", "multiscale_texture", "patchcore", "patchcore_compact", "patchcore_light"}
+METHODS = {"resnet18", "multiscale_texture", "patchcore"}
 MAX_BYTES = 8*1024*1024
 MAX_PIXELS = 4_000_000
 
@@ -116,6 +116,9 @@ class Registry:
             name=entry["product"]
             if not re.fullmatch(r"[a-z0-9_-]{1,64}",name) or name in self.entries:
                 raise ValueError("Invalid or duplicate product")
+            if entry["method"] in ("patchcore_compact", "patchcore_light"):
+                # Archived configurations are no longer available for new inspections.
+                continue
             if entry["method"] not in METHODS or not entry["version"]:
                 raise ValueError("Invalid model configuration")
             target=(self.root/entry["artifact"]).resolve()
