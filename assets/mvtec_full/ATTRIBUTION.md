@@ -1,0 +1,3 @@
+# Gallery attribution
+
+Original photographs and masks: MVTec Software GmbH, MVTec AD (Bergmann et al., CVPR 2019). Source: https://www.mvtec.com/research-teaching/datasets/mvtec-ad . Third-party copy: https://huggingface.co/datasets/foersben/mvtec-ad/tree/9dad567eaa222b250e87e6c25d097da4a4c5dbd2. Changes: resized images and masks, added model-derived heatmaps, labels and layouts. Adapted gallery images are licensed CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/ . Non-commercial research/education only; no endorsement implied. Contact MVTec if unsure whether intended use is permitted.
