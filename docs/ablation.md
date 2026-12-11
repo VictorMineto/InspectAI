@@ -54,4 +54,4 @@ The 10% FPR constraint is illustrative, not an industrial acceptance specificati
 
 ## New measured results
 
-See the [ablation result directory](../assets/ablation/README.md) for status and reports. The historical benchmark above remains unchanged. No new scores are reported before the experiment completes.
+All three default studies completed successfully. See the [measured analysis](ablation_analysis.md) and [per-category reports](../assets/ablation/README.md). The historical benchmark remains unchanged; optional extended variants were not run.

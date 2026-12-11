@@ -35,7 +35,19 @@ The metal nut result does not carry over to screws or grids. ResNet-18 caught 16
 
 ## Why does the detector miss defects?
 
-The screw and grid results motivate a controlled study of input resolution, feature layers, reference-bank size, score aggregation and threshold calibration. We use metal nuts as a positive control. The original measurements, hypotheses and split protocol are documented in the [failure analysis](docs/ablation.md). [New ablation reports and run status](assets/ablation/README.md).
+We tested 14 configurations on each of three products. The development split selected a lower threshold in all three cases. On the retrospective holdout, it caught only three more defects in total and flagged two more normal parts.
+
+| Product | Defects caught before / after | Normal parts flagged before / after |
+|---|---:|---:|
+| Metal nut | 46/48 / 47/48 | 2/11 / 4/11 |
+| Screw | 9/61 / 11/61 | 3/21 / 3/21 |
+| Grid | 3/30 / 3/30 | 1/11 / 1/11 |
+
+![Screw anomaly score against defect area](assets/ablation/screw/holdout_defect_area.png)
+
+All 61 screw defects cover less than 1% of their images, but area alone does not explain the misses. The grid detector missed all 22 defects covering less than 1%. Higher resolution did not consistently improve development AUROC. We kept the original detector and threshold; more local features are a promising next experiment.
+
+[Measured analysis and conclusions](docs/ablation_analysis.md) · [Protocol](docs/ablation.md) · [Complete results](assets/ablation/README.md). The holdout is a subset of the previously evaluated official test, not an independent production test.
 
 ## Reproduce the metal nut experiment
 
