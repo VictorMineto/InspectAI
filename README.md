@@ -49,6 +49,10 @@ All 61 screw defects cover less than 1% of their images, but area alone does not
 
 [Measured analysis and conclusions](docs/ablation_analysis.md) · [Protocol](docs/ablation.md) · [Complete results](assets/ablation/README.md). The holdout is a subset of the previously evaluated official test, not an independent production test.
 
+## Comparing architectures
+
+The failure analysis motivates a comparison with a CPU-oriented PatchCore implementation (Wide ResNet-50-2, local patch embeddings and a projected coreset) and a multiscale texture descriptor. The original ResNet-18 remains the baseline. All three methods use the same normal fitting and calibration images; thresholds are fixed before evaluating the already examined official test. [Protocol and implementation details](docs/architecture.md) · [Measured results and status](assets/architecture/README.md).
+
 ## Reproduce the metal nut experiment
 
 Download [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) and extract the metal nut category into `data/mvtec/metal_nut/`, preserving the original folder structure. Run the following commands from the repository root. The pretrained weights download on first use.
