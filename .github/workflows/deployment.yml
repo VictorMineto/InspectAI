@@ -1,0 +1,112 @@
+name: Docker station demonstration
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Dockerfile'
+      - 'compose.yaml'
+      - 'inspectai/station.py'
+      - 'inspectai/station.html'
+      - 'scripts/capture_station.py'
+      - '.github/workflows/deployment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: station-demo
+  cancel-in-progress: false
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download real demonstration images
+        run: |
+          python -m pip install huggingface_hub==0.30.2 Pillow playwright
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id="foersben/mvtec-ad",repo_type="dataset",revision="9dad567eaa222b250e87e6c25d097da4a4c5dbd2",allow_patterns=["metal_nut/**"],local_dir="data/mvtec",max_workers=8)
+          PY
+      - name: Build Docker image
+        run: docker compose build station
+      - name: Commission measured metal nut configuration
+        run: docker compose run --rm station python -m scripts.commission --root /data/mvtec --registry /state/registry.json --product metal_nut --method patchcore_light
+      - name: Start and verify station
+        run: |
+          docker compose up -d --wait --wait-timeout 90
+          python - <<'PY'
+          import json,urllib.request
+          p=json.load(urllib.request.urlopen("http://127.0.0.1:8000/station/products"))
+          assert len(p)==1 and p[0]["product"]=="metal_nut" and p[0]["available"]
+          PY
+      - name: Capture actual UI and human review
+        run: |
+          python -m playwright install --with-deps chromium
+          python -m scripts.capture_station --root data/mvtec --product metal_nut --output demo
+      - name: Replay real images through HTTP
+        run: |
+          docker compose exec -T station python -m scripts.replay_line --root /data/mvtec --product metal_nut --rate 5 --count 30 --defect-rate 0.1 --queue 10 --output /state/replay.csv | tee demo/replay_summary.json
+          docker compose cp station:/state/replay.csv demo/replay.csv
+          python - <<'PY'
+          import json
+          s=json.load(open("demo/replay_summary.json"))
+          assert s["completed"]>0 and s["errors"]==0 and s["offered"]==s["completed"]+s["dropped"]
+          PY
+      - name: Check persisted inspections
+        run: |
+          docker compose restart station
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/station/history > demo/history.json && break; sleep 2; done
+          python - <<'PY'
+          import json
+          rows=json.load(open("demo/history.json"))
+          assert len(rows)>=3 and any(r["operator_verdict"]=="DEFECTIVE" for r in rows)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: station-demo
+          path: demo/
+          if-no-files-found: error
+      - name: Logs
+        if: always()
+        run: docker compose logs --tail=100
+      - name: Stop local station
+        if: always()
+        run: docker compose down -v
+  publish:
+    needs: demo
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: station-demo
+          path: assets/demo
+      - name: Publish real captured demonstration
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("assets/demo")
+          s=json.loads((p/"replay_summary.json").read_text())
+          with (p/"README.md").open("a") as f:
+              f.write(f"\n## Paced replay\n\n{s['completed']}/{s['offered']} requests completed; {s['dropped']} dropped, {s['errors']} errors; achieved {s['completed_per_second']:.2f} completed requests/s including queue drain. See [measurements](replay.csv). This is a local CI replay, not factory throughput.\n")
+          path=Path("README.md");text=path.read_text()
+          start="<!-- DEMO_START -->";end="<!-- DEMO_END -->"
+          before,rest=text.split(start);_,after=rest.split(end)
+          path.write_text(before+start+"\n\n![Actual station demonstration](assets/demo/station.gif)\n\n[Captured inspection decisions and replay measurements](assets/demo/README.md).\n\n"+end+after)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets/demo/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish recorded Docker station demo and replay measurements"
+          git push origin HEAD:main

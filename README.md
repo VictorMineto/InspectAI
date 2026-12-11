@@ -1,99 +1,73 @@
 # InspectAI
 
-Which parts should an inspector check? InspectAI examines a photograph of a manufactured part and flags it when a region looks unusual. The practical question is whether it can catch defects without sending too many normal parts for review.
+Visual inspection of manufactured parts from a small reference collection of normal images. The system assigns an anomaly score, highlights suspicious regions and routes uncertain parts to a human inspector.
 
-![A normal nut, a bent nut and a scratched nut from the test set. The last panel marks the scratch in orange.](assets/figures/metal-nut-examples.jpg)
-
-The photos show three real metal nuts from MVTec AD. The detector flagged the bent nut and missed the scratch. The orange region in the last panel is the dataset annotation for the same scratch. Photos and masks by MVTec Software GmbH, adapted under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
-
-## Method
-
-1. **Learn what a normal part looks like.** For metal nuts, we start with 176 photos of conforming parts. We describe small regions of each photo and keep representative examples as a reference. We compare two ways to describe a region. The first measures colour, contrast and edges. The second uses a pretrained image model, ResNet-18, whose weights stay fixed.
-2. **Set a review threshold.** For each new photo, we compare each region with its closest normal example. The average distance of the most unusual 1% of regions gives the photo a score. We score 44 other normal nuts and use the 95th percentile of their scores as the threshold. Each method gets its own threshold.
-3. **Test both methods on the same unseen parts.** A score above the threshold sends the part for review. We compare these decisions with the known condition of 115 test nuts and count two things: defects caught and normal parts flagged by mistake.
-
-## What happened on the metal nuts?
-
-| On the same 115 photos | Defects caught out of 93 | False alarms out of 22 normal nuts |
-|---|---:|---:|
-| Colour and texture | 5 | 3 |
-| ResNet-18 | 88 | 2 |
-
-ResNet-18 caught 83 more defective nuts and produced one fewer false alarm on this test. Of the five defects it missed, three were scratches. Only 22 normal nuts were tested, so the false-alarm rate on a production line remains uncertain.
-
-![Percentage of defective and normal nuts sent for review as the ResNet-18 threshold increases.](assets/figures/metal-nut-threshold.png)
-
-Each curve shows what fraction of its group would be sent for review at a given score threshold. Read down the dashed line: the threshold chosen on the separate calibration set flagged 94.6% of defective nuts and 9.1% of normal nuts. Moving left catches more defects and also sends more normal parts to the inspector. [Scores for every nut](assets/metal_nut/predictions.csv)
-
-## Does it work on other products?
-
-We repeated the same procedure separately for all 15 MVTec AD categories, using a fresh normal reference for each product. The official test set contains 1,725 real photographs. Across categories, the average share of defects caught rose from 41.3% with texture features to 69.8% with ResNet-18.
-
-![Detection rate for each product with texture features and ResNet-18](assets/figures/recall-by-product.png)
-
-The metal nut result does not carry over to screws or grids. ResNet-18 caught 16.0% of defective screws and 10.5% of defective grids. A trial on a production line would need to establish which defects matter for that product and how many alerts the inspection team can handle.
-
-## Why does the detector miss defects?
-
-We tested 14 configurations on each of three products. The development split selected a lower threshold in all three cases. On the retrospective holdout, it caught only three more defects in total and flagged two more normal parts.
-
-| Product | Defects caught before / after | Normal parts flagged before / after |
-|---|---:|---:|
-| Metal nut | 46/48 / 47/48 | 2/11 / 4/11 |
-| Screw | 9/61 / 11/61 | 3/21 / 3/21 |
-| Grid | 3/30 / 3/30 | 1/11 / 1/11 |
-
-![Screw anomaly score against defect area](assets/ablation/screw/holdout_defect_area.png)
-
-All 61 screw defects cover less than 1% of their images, but area alone does not explain the misses. The grid detector missed all 22 defects covering less than 1%. Higher resolution did not consistently improve development AUROC. We kept the original detector and threshold; more local features are a promising next experiment.
-
-[Measured analysis and conclusions](docs/ablation_analysis.md) · [Protocol](docs/ablation.md) · [Complete results](assets/ablation/README.md). The holdout is a subset of the previously evaluated official test, not an independent production test.
-
-## Comparing architectures
-
-PatchCore (Wide ResNet-50-2) improves detection on the three difficult/representative categories. At thresholds fitted on the original normal calibration split, it catches 92/93 defective nuts, 48/119 defective screws and 51/57 defective grids, versus 88, 19 and 6 for ResNet-18. [Architecture comparison and anomaly maps](assets/architecture/README.md) · [Protocol](docs/architecture.md).
-
-## Calibrating for a new product line
-
-The multiscale texture score ranks screw defects well, but its original threshold is too conservative on the observed test distribution. Using 20 normal development screws as target-domain calibration, texture alone catches 53/61 defective screws on the separate retrospective holdout; a 75% texture / 25% PatchCore score catches 54/61. Both flag 1/21 normal screws. The hybrid's one-defect advantage is not enough to justify its extra cost.
-
-| Screw holdout | Defects caught | False alerts |
-|---|---:|---:|
-| Original ResNet-18 | 9/61 | 3/21 |
-| Original PatchCore | 24/61 | 1/21 |
-| Recalibrated texture | 53/61 | 1/21 |
-| Recalibrated hybrid | 54/61 | 1/21 |
-
-[Calibration and fusion results](assets/fusion/README.md) · [Method and limitations](docs/fusion.md). These are retrospective results using extra target-normal calibration images, not a new official-test benchmark. The deployed detector is unchanged.
-
-## Full benchmark and industrial stress tests
-
-The extended experiment compares five standalone architectures and six source-calibrated score rules on all 15 MVTec AD categories. Two compact PatchCore variants target lower CPU latency. Each category is also tested on the same retrospective holdout under controlled illumination, blur, noise, rotation and resolution degradations with fixed clean thresholds.
-
-[Full results and run status](assets/industrial/README.md) · [Experimental protocol and limitations](docs/industrial.md). No new performance values are claimed until the workflow completes.
+![Real industrial parts and a scratch annotation](assets/figures/metal-nut-examples.jpg)
 
 ## Inspection station
 
-A local multi-product station now supports versioned model artifacts, optional acquisition quality checks, anomaly maps, human review and a persistent SQLite inspection history. A paced replay script submits real MVTec photographs through the API and records queue delay, throughput and dropped arrivals. Commission product models before using the station.
+Select a product, upload one or more photographs and inspect the resulting anomaly maps. Decisions, model versions and operator reviews are stored in SQLite. An optional experimental acquisition gate can request a new photograph instead of classifying a poor-quality image.
 
-[Setup, replay and limitations](docs/station.md). This is a local research prototype, not an approved production control system.
+<!-- DEMO_START -->
 
-## Reproduce the metal nut experiment
+[Recorded demonstration and execution status](assets/demo/README.md).
 
-Download [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) and extract the metal nut category into `data/mvtec/metal_nut/`, preserving the original folder structure. Run the following commands from the repository root. The pretrained weights download on first use.
+<!-- DEMO_END -->
+
+Run locally with Docker (download MVTec AD and extract the chosen category into `data/mvtec/` first):
 
 ```bash
-python -m pip install -r requirements-deep.txt
-python -m scripts.benchmark_mvtec --root data/mvtec --category metal_nut --output runs/metal_nut
-python -m scripts.review_report runs/metal_nut
+docker compose build
+docker compose run --rm station python -m scripts.commission --root /data/mvtec --registry /state/registry.json --product metal_nut --method patchcore_light
+docker compose up -d
 ```
 
-- [Technical method](docs/methodology.md)
-- [Metal nut error analysis](assets/metal_nut/review.md)
-- [Full results and photos for all 15 categories](assets/mvtec_full/comparison.md)
+Open [localhost:8000/station](http://127.0.0.1:8000/station). [Full setup, replay and limitations](docs/deployment.md).
+
+## Method
+
+The detector extracts local features from normal training photographs and retains representative patches in a memory bank. Each patch in a new photograph is compared with its nearest normal reference. A threshold fitted on separate normal calibration images determines whether the part is sent for review.
+
+The project compares classical texture descriptors, frozen ResNet-18 and a CPU-oriented PatchCore implementation. Two compact PatchCore variants reduce the reference bank and embedding dimension; the light variant also replaces Wide ResNet-50-2 with ResNet-18. The methods do not require labeled defects for fitting the memory bank.
+
+## Results on MVTec AD
+
+15 categories, 3,629 normal training photographs, 1,725 official test photographs. Values below are equal-weight category averages; CPU times are means of category medians from the same benchmark.
+
+| Method | Image AUROC | Recall | False-positive rate | CPU ms |
+|---|---:|---:|---:|---:|
+| ResNet-18 | 0.864 | 69.8% | 10.7% | 27.3 |
+| Multiscale texture | 0.776 | 42.1% | 11.2% | 35.6 |
+| PatchCore | 0.959 | 90.4% | 16.6% | 172.1 |
+| PatchCore Compact | 0.956 | 88.7% | 18.0% | 117.5 |
+| PatchCore Light | 0.917 | 77.4% | 16.3% | 55.2 |
+
+![Detection recall by product](assets/industrial/recall.png)
+
+PatchCore Compact cuts mean category median latency by 31.7% relative to PatchCore, with a 0.003 AUROC reduction. False alerts remain substantial. A screw-specific texture calibration experiment recovered 53 of 61 defective screws with 1 false alert out of 21 normal screws; score fusion recovered one additional defect. That retrospective experiment used extra target-normal calibration images and is not directly comparable with the official-test table.
+
+![Accuracy versus CPU latency](assets/industrial/latency.png)
+
+## Robustness and limitations
+
+![Acquisition stress results](assets/industrial/robustness.png)
+
+On the paired retrospective holdout, PatchCore flags all normal images under both simulated blur levels and 15-degree rotation. A high recall under corruption is not evidence of good detection when the false-positive rate is 100%. Orientation, lighting and camera sharpness require controlled acquisition, a validated quality gate and new representative normal reference parts.
+
+The benchmark is exploratory: official test images have been examined during earlier development. MVTec AD is licensed CC BY-NC-SA 4.0; this is a research prototype, not a validated production system. PASS means no anomaly flagged, not certified conforming. The local station supports standalone model configurations; target-normal calibration and score fusion remain experimental, not deployed.
+
+## Reproducibility
+
+- [Full benchmark, per-category results and anomaly maps](assets/industrial/README.md)
+- [Experimental protocol and latency / robustness methodology](docs/industrial.md)
+- [Architecture comparison](assets/architecture/README.md) and [calibration / fusion](docs/fusion.md)
+- [Failure analysis and ablations](docs/ablation_analysis.md)
+- [Deployment and local inspection station](docs/deployment.md)
+
+Photos and masks: MVTec Software GmbH, CC BY-NC-SA 4.0.
 
 <details>
-<summary>Reference measurements</summary>
+<summary>Historical benchmark references</summary>
 
 <!-- REAL_BENCHMARK_START -->
 

@@ -1,0 +1,17 @@
+services:
+  station:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - station-state:/state
+      - torch-cache:/cache/torch
+      - ./data/mvtec:/data/mvtec:ro
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  station-state:
+  torch-cache:

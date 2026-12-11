@@ -1,0 +1,13 @@
+.git
+.github
+data
+runs
+assets
+docs
+tests
+.venv
+venv
+**/__pycache__
+.pytest_cache
+*.npz
+*.sqlite3
