@@ -1,8 +1,8 @@
 {
   "offered": 30,
-  "completed": 26,
-  "dropped": 4,
+  "completed": 25,
+  "dropped": 5,
   "errors": 0,
-  "elapsed_seconds": 9.959735733999992,
-  "completed_per_second": 2.6105110310550357
+  "elapsed_seconds": 10.02886696500002,
+  "completed_per_second": 2.4928040313275757
 }
