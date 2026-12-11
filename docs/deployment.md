@@ -30,6 +30,6 @@ docker compose exec station python -m scripts.replay_line --root /data/mvtec --p
 docker compose cp station:/state/replay.csv runs/replay.csv
 ```
 
-The capture script performs actual browser uploads, waits for real model responses and records the human-review workflow using the benchmark label as the demo verdict. It generates a GIF from screenshots, not mockups. The GitHub Actions deployment workflow builds the image, commissions the metal nut model, starts the station, captures the UI, replays photographs and checks persistence after restart. Only successful runs publish a demo and measured replay report. See [demo status](../assets/demo/README.md).
+The capture script performs actual browser uploads, waits for real model responses and records the human-review workflow using the benchmark label as the demo verdict. It saves static screenshots from the actual browser, not mockups. The GitHub Actions deployment workflow builds the image, commissions the metal nut model, starts the station, captures the UI, replays photographs and checks persistence after restart. Only successful runs publish static captures and a measured replay report. See [demo status](../assets/demo/README.md).
 
 This is a research workstation prototype, not a production-ready quality-control appliance. Authentication, operational monitoring, validated camera-quality thresholds, independent factory lots and safety/quality certification remain outside the scope.

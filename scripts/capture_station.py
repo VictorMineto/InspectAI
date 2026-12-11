@@ -56,12 +56,11 @@ def capture(root,product,url,out):
     # Actual captured screenshots, no generated interface illustration.
     frames[-1].save(out/"history.png")
     frames[1].save(out/"inspection.png")
-    frames=[f.resize((960,690),Image.Resampling.LANCZOS).convert("P",palette=Image.Palette.ADAPTIVE) for f in frames]
-    frames[0].save(out/"station.gif",save_all=True,append_images=frames[1:],duration=[2000,2400,2400],loop=0,optimize=True)
+    frames[0].save(out/"normal.png")
     (out/"observations.json").write_text(json.dumps(records,indent=2,allow_nan=False)+"\n")
     lines=["# Recorded inspection station demonstration","",
            "Actual browser screenshots of the Docker-hosted station, using the first normal and first defective test photographs by sorted path. No predictions are mocked.","",
-           "![Station in operation](station.gif)","","| Image | Dataset label | Detector decision | Inference ms |","|---|---|---|---:|"]
+           "[Normal inspection](normal.png) · [Defective inspection](inspection.png) · [History](history.png)","","| Image | Dataset label | Detector decision | Inference ms |","|---|---|---|---:|"]
     for row in records:
         lines.append(f"| {row['source_image']} | {row['dataset_label']} | {row['decision']} | {row['inference_ms']:.1f} |")
     lines += ["","The operator review demonstrates the review endpoint using the dataset annotation, not an independent human inspection.",

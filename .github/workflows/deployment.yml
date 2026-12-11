@@ -99,14 +99,10 @@ jobs:
           s=json.loads((p/"replay_summary.json").read_text())
           with (p/"README.md").open("a") as f:
               f.write(f"\n## Paced replay\n\n{s['completed']}/{s['offered']} requests completed; {s['dropped']} dropped, {s['errors']} errors; achieved {s['completed_per_second']:.2f} completed requests/s including queue drain. See [measurements](replay.csv). This is a local CI replay, not factory throughput.\n")
-          path=Path("README.md");text=path.read_text()
-          start="<!-- DEMO_START -->";end="<!-- DEMO_END -->"
-          before,rest=text.split(start);_,after=rest.split(end)
-          path.write_text(before+start+"\n\n![Actual station demonstration](assets/demo/station.gif)\n\n[Captured inspection decisions and replay measurements](assets/demo/README.md).\n\n"+end+after)
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md assets/demo/
+          git add assets/demo/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish recorded Docker station demo and replay measurements"
           git push origin HEAD:main

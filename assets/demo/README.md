@@ -2,7 +2,7 @@
 
 Actual browser screenshots of the Docker-hosted station, using the first normal and first defective test photographs by sorted path. No predictions are mocked.
 
-![Station in operation](station.gif)
+[Inspection screenshot](inspection.png) · [Inspection history screenshot](history.png)
 
 | Image | Dataset label | Detector decision | Inference ms |
 |---|---|---|---:|
