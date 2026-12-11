@@ -1,0 +1,179 @@
+{
+  "source_git_blob_sha": "14f6e3e275d42345936664680575b2255c55b723",
+  "source_thresholds": {
+    "multiscale_texture": 3.8298402573913326,
+    "patchcore": 1.6150669644478457
+  },
+  "alpha": 0.1,
+  "selected": "fusion_75_texture",
+  "candidates": [
+    {
+      "method": "texture",
+      "weight_texture": 1,
+      "threshold": 0.783897156235988,
+      "n_calibration": 20,
+      "order_statistic": 19,
+      "development": {
+        "tp": 49,
+        "fn": 9,
+        "fp": 1,
+        "tn": 19,
+        "recall": 0.8448275862068966,
+        "fpr": 0.05,
+        "auroc": 0.9620689655172414
+      },
+      "holdout": {
+        "tp": 53,
+        "fn": 8,
+        "fp": 1,
+        "tn": 20,
+        "recall": 0.8688524590163934,
+        "fpr": 0.047619047619047616,
+        "auroc": 0.9804839968774395
+      },
+      "source_holdout": {
+        "tp": 1,
+        "fn": 60,
+        "fp": 0,
+        "tn": 21,
+        "recall": 0.01639344262295082,
+        "fpr": 0,
+        "auroc": 0.9804839968774395
+      }
+    },
+    {
+      "method": "patchcore",
+      "weight_texture": 0,
+      "threshold": 1.029244585270509,
+      "n_calibration": 20,
+      "order_statistic": 19,
+      "development": {
+        "tp": 16,
+        "fn": 42,
+        "fp": 1,
+        "tn": 19,
+        "recall": 0.27586206896551724,
+        "fpr": 0.05,
+        "auroc": 0.6810344827586207
+      },
+      "holdout": {
+        "tp": 16,
+        "fn": 45,
+        "fp": 0,
+        "tn": 21,
+        "recall": 0.26229508196721313,
+        "fpr": 0,
+        "auroc": 0.7642466822794691
+      },
+      "source_holdout": {
+        "tp": 24,
+        "fn": 37,
+        "fp": 1,
+        "tn": 20,
+        "recall": 0.39344262295081966,
+        "fpr": 0.047619047619047616,
+        "auroc": 0.7642466822794691
+      }
+    },
+    {
+      "method": "fusion_25_texture",
+      "weight_texture": 0.25,
+      "threshold": 0.9595182589715547,
+      "n_calibration": 20,
+      "order_statistic": 19,
+      "development": {
+        "tp": 21,
+        "fn": 37,
+        "fp": 1,
+        "tn": 19,
+        "recall": 0.3620689655172414,
+        "fpr": 0.05,
+        "auroc": 0.7965517241379311
+      },
+      "holdout": {
+        "tp": 24,
+        "fn": 37,
+        "fp": 0,
+        "tn": 21,
+        "recall": 0.39344262295081966,
+        "fpr": 0,
+        "auroc": 0.8462138953942233
+      }
+    },
+    {
+      "method": "fusion_50_texture",
+      "weight_texture": 0.5,
+      "threshold": 0.8784636315358094,
+      "n_calibration": 20,
+      "order_statistic": 19,
+      "development": {
+        "tp": 40,
+        "fn": 18,
+        "fp": 1,
+        "tn": 19,
+        "recall": 0.6896551724137931,
+        "fpr": 0.05,
+        "auroc": 0.9129310344827586
+      },
+      "holdout": {
+        "tp": 42,
+        "fn": 19,
+        "fp": 1,
+        "tn": 20,
+        "recall": 0.6885245901639344,
+        "fpr": 0.047619047619047616,
+        "auroc": 0.927400468384075
+      }
+    },
+    {
+      "method": "fusion_75_texture",
+      "weight_texture": 0.75,
+      "threshold": 0.8216896675825607,
+      "n_calibration": 20,
+      "order_statistic": 19,
+      "development": {
+        "tp": 52,
+        "fn": 6,
+        "fp": 1,
+        "tn": 19,
+        "recall": 0.896551724137931,
+        "fpr": 0.05,
+        "auroc": 0.9758620689655172
+      },
+      "holdout": {
+        "tp": 54,
+        "fn": 7,
+        "fp": 1,
+        "tn": 20,
+        "recall": 0.8852459016393442,
+        "fpr": 0.047619047619047616,
+        "auroc": 0.975800156128025
+      }
+    },
+    {
+      "method": "fusion_max",
+      "weight_texture": null,
+      "threshold": 1.029244585270509,
+      "n_calibration": 20,
+      "order_statistic": 19,
+      "development": {
+        "tp": 16,
+        "fn": 42,
+        "fp": 1,
+        "tn": 19,
+        "recall": 0.27586206896551724,
+        "fpr": 0.05,
+        "auroc": 0.6939655172413793
+      },
+      "holdout": {
+        "tp": 16,
+        "fn": 45,
+        "fp": 0,
+        "tn": 21,
+        "recall": 0.26229508196721313,
+        "fpr": 0,
+        "auroc": 0.765807962529274
+      }
+    }
+  ]
+}

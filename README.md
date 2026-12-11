@@ -51,7 +51,20 @@ All 61 screw defects cover less than 1% of their images, but area alone does not
 
 ## Comparing architectures
 
-The failure analysis motivates a comparison with a CPU-oriented PatchCore implementation (Wide ResNet-50-2, local patch embeddings and a projected coreset) and a multiscale texture descriptor. The original ResNet-18 remains the baseline. All three methods use the same normal fitting and calibration images; thresholds are fixed before evaluating the already examined official test. [Protocol and implementation details](docs/architecture.md) · [Measured results and status](assets/architecture/README.md).
+PatchCore (Wide ResNet-50-2) improves detection on the three difficult/representative categories. At thresholds fitted on the original normal calibration split, it catches 92/93 defective nuts, 48/119 defective screws and 51/57 defective grids, versus 88, 19 and 6 for ResNet-18. [Architecture comparison and anomaly maps](assets/architecture/README.md) · [Protocol](docs/architecture.md).
+
+## Calibrating for a new product line
+
+The multiscale texture score ranks screw defects well, but its original threshold is too conservative on the observed test distribution. Using 20 normal development screws as target-domain calibration, texture alone catches 53/61 defective screws on the separate retrospective holdout; a 75% texture / 25% PatchCore score catches 54/61. Both flag 1/21 normal screws. The hybrid's one-defect advantage is not enough to justify its extra cost.
+
+| Screw holdout | Defects caught | False alerts |
+|---|---:|---:|
+| Original ResNet-18 | 9/61 | 3/21 |
+| Original PatchCore | 24/61 | 1/21 |
+| Recalibrated texture | 53/61 | 1/21 |
+| Recalibrated hybrid | 54/61 | 1/21 |
+
+[Calibration and fusion results](assets/fusion/README.md) · [Method and limitations](docs/fusion.md). These are retrospective results using extra target-normal calibration images, not a new official-test benchmark. The deployed detector is unchanged.
 
 ## Reproduce the metal nut experiment
 
