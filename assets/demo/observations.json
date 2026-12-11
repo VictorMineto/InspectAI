@@ -1,0 +1,28 @@
+[
+  {
+    "id": 1,
+    "product": "metal_nut",
+    "model_version": "d9e37e1b3d288894",
+    "method": "patchcore_light",
+    "decision": "PASS",
+    "score": 2.2328025028351584,
+    "threshold": 2.4327504894721046,
+    "inference_ms": 53.05484600000909,
+    "processing_ms": 2339.98294700001,
+    "source_image": "good/000.png",
+    "dataset_label": "CONFORMING"
+  },
+  {
+    "id": 2,
+    "product": "metal_nut",
+    "model_version": "d9e37e1b3d288894",
+    "method": "patchcore_light",
+    "decision": "REVIEW",
+    "score": 2.8955370435992,
+    "threshold": 2.4327504894721046,
+    "inference_ms": 38.2406010000409,
+    "processing_ms": 321.0802830000148,
+    "source_image": "bent/000.png",
+    "dataset_label": "DEFECTIVE"
+  }
+]

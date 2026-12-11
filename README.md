@@ -10,7 +10,9 @@ Select a product, upload one or more photographs and inspect the resulting anoma
 
 <!-- DEMO_START -->
 
-[Recorded demonstration and execution status](assets/demo/README.md).
+![Actual station demonstration](assets/demo/station.gif)
+
+[Captured inspection decisions and replay measurements](assets/demo/README.md).
 
 <!-- DEMO_END -->
 
